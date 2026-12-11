@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | Shelf & Story{% endblock %}
+{% block page_label %}Login{% endblock %}
+
+{% block content %}
+
+<div class="welcome-row">
+    <div>
+        <div class="eyebrow">WELCOME BACK, READER</div>
+        <h1>Your stories are <span>waiting.</span></h1>
+        <p class="muted">Sign in to return to your reading universe.</p>
+    </div>
+</div>
+
+<div class="form-panel">
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if form.errors %}
+            <div style="color:#ff9aaf; margin-bottom:18px;">
+                Your username or password is incorrect. Please try again.
+            </div>
+        {% endif %}
+
+        <label for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        {{ form.password }}
+
+        <button type="submit" class="button button-primary">
+            Log in
+        </button>
+    </form>
+
+    <p style="margin-top:22px;">
+        New to Shelf & Story?
+        <a href="{% url 'register' %}" class="text-link">
+            Create an account
+        </a>
+    </p>
+
+</div>
+
+{% endblock %}

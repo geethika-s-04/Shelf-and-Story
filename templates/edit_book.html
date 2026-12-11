@@ -1,0 +1,80 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Edit {{ book.title }} | Shelf & Story{% endblock %}
+{% block page_label %}Edit Book{% endblock %}
+
+{% block content %}
+
+<div class="welcome-row">
+    <div>
+        <div class="eyebrow">UPDATE YOUR COLLECTION</div>
+        <h1>Edit <span>your book.</span></h1>
+        <p class="muted">Make changes to your reading record.</p>
+    </div>
+</div>
+
+<div class="form-panel">
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% if form.errors %}
+            <div style="color:#ff9aaf; margin-bottom:18px;">
+                Please correct the errors below.
+                {{ form.errors }}
+            </div>
+        {% endif %}
+
+        {% if book.cover %}
+            <p>Current cover:</p>
+            <img src="{{ book.cover.url }}"
+                 alt="{{ book.title }}"
+                 style="width:150px; border-radius:12px; margin-bottom:20px;">
+        {% endif %}
+
+        <label for="{{ form.title.id_for_label }}">Book title</label>
+        {{ form.title }}
+
+        <label for="{{ form.author.id_for_label }}">Author</label>
+        {{ form.author }}
+
+        <label for="{{ form.genre.id_for_label }}">Genre</label>
+        {{ form.genre }}
+
+        <label for="{{ form.description.id_for_label }}">Description</label>
+        {{ form.description }}
+
+        <label for="{{ form.status.id_for_label }}">Reading status</label>
+        {{ form.status }}
+
+        <label for="{{ form.rating.id_for_label }}">Your rating</label>
+        {{ form.rating }}
+
+        <label for="{{ form.cover.id_for_label }}">Change cover image</label>
+        {{ form.cover }}
+
+        <div class="form-group">
+        {{ form.is_favorite }}
+        <label for="{{ form.is_favorite.id_for_label }}">
+            Add to Favourite Books ⭐
+        </label>
+        </div>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:20px;">
+
+            <button type="submit" class="button button-primary">
+                Save changes
+            </button>
+
+            <a href="{% url 'book_detail' book.pk %}" class="text-link">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile | Shelf & Story{% endblock %}
+
+{% block content %}
+
+<style>
+.profile-wrapper {
+    padding: 25px;
+    color: #f5efff;
+}
+
+.profile-header {
+    background: linear-gradient(135deg, #211532, #35204e);
+    border: 1px solid #7545a9;
+    border-radius: 20px;
+    padding: 30px;
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.profile-avatar {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #b783ff;
+    box-shadow: 0 0 20px #9b6cff66;
+}
+
+.profile-placeholder {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: #4a2c69;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 45px;
+    border: 3px solid #b783ff;
+}
+
+.profile-header h2 {
+    margin: 0 0 8px;
+    color: #e2c7ff;
+}
+
+.profile-header p {
+    color: #c4b2d8;
+    margin: 5px 0;
+}
+
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.profile-stat {
+    background: #191326;
+    border: 1px solid #493260;
+    border-radius: 16px;
+    padding: 22px;
+    transition: 0.3s;
+}
+
+.profile-stat:hover {
+    border-color: #b783ff;
+    box-shadow: 0 0 18px #9b6cff44;
+    transform: translateY(-4px);
+}
+
+.profile-stat span {
+    color: #b9a4d3;
+    font-size: 13px;
+}
+
+.profile-stat h2 {
+    color: #d7b4ff;
+    margin: 12px 0 0;
+    font-size: 28px;
+}
+
+.profile-section {
+    background: #191326;
+    border: 1px solid #493260;
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 22px;
+}
+
+.profile-section h3 {
+    color: #d8b8ff;
+    margin-top: 0;
+}
+
+.profile-section input {
+    margin: 15px 0;
+    color: #ddd;
+}
+
+.profile-save {
+    background: #9b6cff;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 11px 22px;
+    cursor: pointer;
+}
+
+.profile-save:hover {
+    background: #b783ff;
+}
+
+@media(max-width:600px) {
+    .profile-wrapper {
+        padding: 12px;
+    }
+
+    .profile-header {
+        padding: 20px;
+    }
+}
+</style>
+
+<div class="profile-wrapper">
+
+    <h2 style="color:#d8b8ff; margin-bottom:22px;">
+        My Profile
+    </h2>
+
+    <div class="profile-header">
+
+        {% if user_profile.avatar %}
+            <img src="{{ user_profile.avatar.url }}"
+                 class="profile-avatar"
+                 alt="Profile picture">
+        {% else %}
+            <div class="profile-placeholder">👤</div>
+        {% endif %}
+
+        <div>
+            <h2>
+                {% if request.user.first_name %}
+                    {{ request.user.first_name }}
+                {% else %}
+                    {{ request.user.username }}
+                {% endif %}
+            </h2>
+
+            <p>@{{ request.user.username }}</p>
+            <p>{{ request.user.email|default:"No email added" }}</p>
+            <p>📚 Welcome to your reading space!</p>
+        </div>
+
+    </div>
+
+    <div class="profile-stats">
+
+        <div class="profile-stat">
+            <span>Total Books</span>
+            <h2>{{ total_books }}</h2>
+        </div>
+
+        <div class="profile-stat">
+            <span>Completed Books</span>
+            <h2>{{ completed_books }}</h2>
+        </div>
+
+        <div class="profile-stat">
+            <span>Currently Reading</span>
+            <h2>{{ reading_books }}</h2>
+        </div>
+
+        <div class="profile-stat">
+            <span>Total Pages Read</span>
+            <h2>{{ total_pages }}</h2>
+        </div>
+
+        <div class="profile-stat">
+            <span>Reading Streak</span>
+            <h2>{{ current_streak }} 🔥</h2>
+        </div>
+
+        <div class="profile-stat">
+            <span>Favourite Genre</span>
+            <h2 style="font-size:20px;">
+                {% if favourite_genre %}
+                    {{ favourite_genre.book__genre }}
+                {% else %}
+                    Not yet
+                {% endif %}
+            </h2>
+        </div>
+
+    </div>
+
+    <div class="profile-section">
+
+        <h3>✨ Update Profile Picture</h3>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {{ form.avatar }}
+
+            <br>
+
+            <button type="submit" class="profile-save">
+                Save Profile
+            </button>
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account | Shelf & Story{% endblock %}
+{% block page_label %}Create Account{% endblock %}
+
+{% block content %}
+
+<div class="welcome-row">
+    <div>
+        <div class="eyebrow">YOUR READING JOURNEY BEGINS</div>
+        <h1>Create your <span>account.</span></h1>
+        <p class="muted">A little space for all the stories you'll love.</p>
+    </div>
+</div>
+
+<div class="form-panel">
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if form.errors %}
+            <div style="color:#ff9aaf; margin-bottom:18px;">
+                Please correct the errors below.
+                {{ form.errors }}
+            </div>
+        {% endif %}
+
+        <label for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+
+        <label for="{{ form.password1.id_for_label }}">Password</label>
+        {{ form.password1 }}
+
+        <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+        {{ form.password2 }}
+
+        <button type="submit" class="button button-primary">
+            Create my account
+        </button>
+    </form>
+
+    <p style="margin-top:22px;">
+        Already have an account?
+        <a href="{% url 'login' %}" class="text-link">Log in</a>
+    </p>
+
+</div>
+
+{% endblock %}

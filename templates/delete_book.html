@@ -1,0 +1,46 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Delete Book | Shelf & Story{% endblock %}
+{% block page_label %}Delete Book{% endblock %}
+
+{% block content %}
+
+<div class="welcome-row">
+    <div>
+        <div class="eyebrow">MANAGE YOUR COLLECTION</div>
+        <h1>Remove a <span>story?</span></h1>
+        <p class="muted">This action cannot be undone.</p>
+    </div>
+</div>
+
+<div class="form-panel">
+
+    <h2>Are you sure?</h2>
+
+    <p>
+        You're about to remove
+        <strong>{{ book.title }}</strong>
+        by {{ book.author }} from your library.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:25px;">
+
+            <button type="submit" class="button button-primary">
+                Yes, delete book
+            </button>
+
+            <a href="{% url 'book_detail' book.pk %}" class="text-link">
+                Keep this book
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

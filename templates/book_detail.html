@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }} | Shelf & Story{% endblock %}
+{% block page_label %}Book Details{% endblock %}
+
+{% block content %}
+
+<div class="welcome-row">
+    <div>
+        <div class="eyebrow">YOUR READING COLLECTION</div>
+        <h1>Book <span>details.</span></h1>
+        <p class="muted">A closer look at your story.</p>
+    </div>
+</div>
+
+<div class="book-grid">
+
+    <article class="book-card">
+
+        <div class="book-cover">
+            {% if book.cover %}
+                <img src="{{ book.cover.url }}"
+                     alt="{{ book.title }}"
+                     style="width:100%; height:100%; object-fit:cover; border-radius:12px;">
+            {% else %}
+                <div class="cover-art">
+                    <span>✦</span>
+                    <small>{{ book.title }}</small>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="book-info">
+            <span class="pill">{{ book.get_status_display }}</span>
+            <h3>{{ book.title }}</h3>
+            <p>{{ book.author }}</p>
+            <p>{{ book.genre|default:"Genre not specified" }}</p>
+
+            {% if book.rating %}
+                <p>★ {{ book.rating }}/5</p>
+            {% else %}
+                <p>Not rated yet</p>
+            {% endif %}
+        </div>
+
+    </article>
+
+</div>
+
+<div class="form-panel" style="margin-top:25px; max-width:100%;">
+
+    <div class="eyebrow">ABOUT THIS BOOK</div>
+    <h2>{{ book.title }}</h2>
+
+    <p>{{ book.description|default:"No description added yet."|linebreaksbr }}</p>
+
+    <p><strong>Author:</strong> {{ book.author }}</p>
+    <p><strong>Genre:</strong> {{ book.genre|default:"Not specified" }}</p>
+    <p><strong>Status:</strong> {{ book.get_status_display }}</p>
+    <p><strong>Rating:</strong> {{ book.rating|default:"Not rated" }}</p>
+    <p><strong>Added:</strong> {{ book.date_added|date:"d M Y" }}</p>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:25px;">
+
+        <a href="{% url 'book_edit' book.pk %}"
+           class="button button-primary">
+            Edit book
+        </a>
+
+        <a href="{% url 'book_delete' book.pk %}"
+           class="text-link">
+            Delete book
+        </a>
+
+        <a href="{% url 'book_list' %}"
+           class="text-link">
+            Back to library
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

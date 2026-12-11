@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Add a Book | Shelf & Story{% endblock %}
+{% block page_label %}Add a Book{% endblock %}
+
+{% block content %}
+
+<div class="welcome-row">
+    <div>
+        <div class="eyebrow">GROW YOUR COLLECTION</div>
+        <h1>Add a <span>new story.</span></h1>
+        <p class="muted">
+            Every great reading journey starts with one book.
+        </p>
+    </div>
+</div>
+
+<div class="form-panel">
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% if form.errors %}
+            <div style="color: #ff9aaf; margin-bottom: 18px;">
+                Please correct the errors below.
+                {{ form.errors }}
+            </div>
+        {% endif %}
+
+        <label for="{{ form.title.id_for_label }}">Book title *</label>
+        {{ form.title }}
+
+        <label for="{{ form.author.id_for_label }}">Author *</label>
+        {{ form.author }}
+
+        <label for="{{ form.genre.id_for_label }}">Genre</label>
+        {{ form.genre }}
+
+        <label for="{{ form.description.id_for_label }}">Description</label>
+        {{ form.description }}
+
+        <label for="{{ form.status.id_for_label }}">Reading status</label>
+        {{ form.status }}
+
+        <label for="{{ form.rating.id_for_label }}">Your rating (0–5)</label>
+        {{ form.rating }}
+
+        <label for="{{ form.total_pages.id_for_label }}">Total number of pages</label>
+        {{ form.total_pages }}
+
+        <label for="{{ form.pages_read.id_for_label }}">Pages already read</label>
+        {{ form.pages_read }}
+
+        <label for="{{ form.cover.id_for_label }}">Book cover image</label>
+        {{ form.cover }}
+
+        <div class="form-group">
+        {{ form.is_favorite }}
+        <label for="{{ form.is_favorite.id_for_label }}">
+            Add to Favourite Books ⭐
+        </label>
+    </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <button type="submit" class="button button-primary">
+                Save to my library
+            </button>
+
+            <a href="{% url 'book_list' %}" class="text-link">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

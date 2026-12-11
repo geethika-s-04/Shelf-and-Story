@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Reading Goals | Shelf & Story{% endblock %}
+{% block page_label %}Reading Goals{% endblock %}
+
+{% block content %}
+
+<div class="welcome-row">
+    <div>
+        <div class="eyebrow">YOUR READING JOURNEY</div>
+        <h1>Set your <span>reading goal.</span></h1>
+        <p class="muted">
+            Challenge yourself to discover more stories in {{ current_year }}.
+        </p>
+    </div>
+</div>
+
+<div class="form-panel">
+
+    <div class="eyebrow">YOUR ANNUAL TARGET</div>
+
+    <h2>{{ current_year }} Reading Challenge</h2>
+
+    <p>
+        Your current target is
+        <strong>{{ goal.target_books }} books</strong>.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if form.errors %}
+            <div style="color:#ff9aaf;">
+                {{ form.errors }}
+            </div>
+        {% endif %}
+
+        <label for="{{ form.target_books.id_for_label }}">
+            How many books do you want to read this year?
+        </label>
+
+        {{ form.target_books }}
+
+        <button type="submit" class="button button-primary">
+            Save Reading Goal
+        </button>
+
+        <a href="{% url 'dashboard' %}" class="text-link">
+            Back to dashboard
+        </a>
+    </form>
+
+</div>
+
+{% endblock %}

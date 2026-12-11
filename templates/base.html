@@ -1,0 +1,155 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Shelf & Story{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="{% url 'dashboard' %}">
+        <span class="brand-mark">S<span>✦</span></span>
+        <span>Shelf <em>&</em> Story</span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      
+
+<nav class="side-nav">
+
+    {% if user.is_authenticated %}
+
+        <a class="nav-link" href="{% url 'dashboard' %}">
+            <span>▦</span> Overview
+        </a>
+
+        <a class="nav-link" href="{% url 'book_list' %}">
+            <span>▤</span> My Library
+        </a>
+
+        <a class="nav-link" href="{% url 'book_list' %}?favorites=1">
+            <span>⭐</span> Favourite Books
+        </a>
+
+        <a class="nav-link" href="{% url 'book_add' %}">
+            <span>＋</span> Add a book
+        </a>
+
+        <a class="nav-link" href="{% url 'reading_goal' %}">
+            <span>✧</span> Reading Goals
+        </a>
+
+        <a class="nav-link" href="{% url 'reading_activity' %}">
+            <span>🔥</span> Reading Activity
+        </a>
+
+        <a href="{% url 'profile' %}">
+            <i class="your-existing-icon-class"></i>
+            My Profile
+        </a>
+
+    {% else %}
+
+        <a class="nav-link" href="{% url 'login' %}">
+            <span>↗</span> Login
+        </a>
+
+        <a class="nav-link" href="{% url 'register' %}">
+            <span>＋</span> Register
+        </a>
+
+    {% endif %}
+
+</nav>
+
+
+      <div class="sidebar-note">
+        <div class="note-icon">✧</div>
+        <strong>A little progress<br>each day adds up.</strong>
+        <p>Your next favourite story is waiting.</p>
+      </div>
+      
+<div class="sidebar-user">
+
+    {% if user.is_authenticated %}
+
+        <div class="user-avatar">
+            {{ user.username|first|upper }}
+        </div>
+
+        <div>
+            <strong>{{ user.username }}</strong>
+            <p>Reader account</p>
+        </div>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit"
+        class="topbar-logout"
+        style="
+            background: #8b5cf6 !important;
+            background-color: #8b5cf6 !important;
+            color: #ffffff !important;
+            border: 1px solid #8b5cf6 !important;
+            border-radius: 10px;
+            padding: 9px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 20px;
+            appearance: none;
+        ">
+    ↗ Logout
+</button>
+        </form>
+
+    {% else %}
+
+        <div>
+            <strong>Welcome, reader</strong>
+            <p>Your reading corner awaits.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+        <div class="breadcrumb">Your space <span>/</span> <strong>{% block page_label %}Overview{% endblock %}</strong></div>
+        
+<div class="topbar-right">
+    <span class="status-dot"></span>
+    Your reading corner
+
+    {% if user.is_authenticated %}
+        <form method="POST" action="{% url 'logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit"
+                style="background-color:#8b5cf6; color:#ffffff; border:1px solid #8b5cf6; border-radius:10px; padding:9px 16px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600; cursor:pointer; margin-left:20px; appearance:none;">
+                ↗ Logout
+            </button>
+        </form>
+    {% endif %}
+</div>
+
+      </header>
+      <section class="page-content">
+        {% block content %}{% endblock %}
+      </section>
+      <footer class="footer">Made for the love of stories <span>✦</span></footer>
+    </main>
+  </div>
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

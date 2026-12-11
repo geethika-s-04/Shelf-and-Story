@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}Overview | Shelf & Story{% endblock %}
+{% block page_label %}Overview{% endblock %}
+{% block content %}
+  <div class="welcome-row">
+    <div>
+      <div class="eyebrow">MONDAY, YOUR NEXT CHAPTER STARTS HERE</div>
+      <h1>Your reading <span>universe.</span></h1>
+      <p class="muted">A quiet little space for all the stories you love.</p>
+    </div>
+    <a class="button button-primary" href="{% url 'book_add' %}">
+    <span>＋</span> Add a book
+    </a>
+  </div>
+
+  <div class="stats-grid">
+    <article class="stat-card stat-featured">
+      <div class="stat-top"><span>BOOKS IN YOUR LIBRARY</span><span class="stat-icon">▤</span></div>
+      <div class="stat-number">{{ total_books|default:"0" }}</div>
+      <div class="stat-foot">Every story has a place here</div>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top"><span>CURRENTLY READING</span><span class="stat-icon">◷</span></div>
+      <div class="stat-number">{{ reading_count|default:"0" }}</div>
+      <div class="stat-foot">Keep turning those pages</div>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top"><span>COMPLETED</span><span class="stat-icon">✧</span></div>
+      <div class="stat-number">{{ completed_count|default:"0" }}</div>
+      <div class="stat-foot">Stories that stayed with you</div>
+    </article>
+  </div>
+
+<div class="form-panel" style="margin-top:25px; max-width:100%;">
+
+    <div class="eyebrow">YOUR {{ current_year }} CHALLENGE</div>
+
+    <h2>Reading Goals ✧</h2>
+
+    <p>
+        {{ completed_this_year }} of {{ goal.target_books }} books completed
+    </p>
+
+    <div style="
+        width:100%;
+        height:12px;
+        background:#30243f;
+        border-radius:20px;
+        overflow:hidden;
+        margin:18px 0;
+    ">
+        <div style="
+            width:{{ goal_percentage }}%;
+            height:100%;
+            background:linear-gradient(90deg,#8b5cf6,#c084fc);
+            border-radius:20px;
+        "></div>
+    </div>
+
+    <h3>{{ goal_percentage }}% completed</h3>
+
+    <p>
+        Keep reading! Every page brings you closer to your goal.
+    </p>
+
+    <p>
+    Total pages read:
+    <strong>{{ pages_read }} / {{ total_pages }}</strong>
+</p>
+
+<div style="
+    width:100%;
+    height:12px;
+    background:#30243f;
+    border-radius:20px;
+    overflow:hidden;
+    margin:18px 0;
+">
+    <div style="
+        width:{{ pages_percentage }}%;
+        height:100%;
+        background:linear-gradient(90deg,#8b5cf6,#c084fc);
+        border-radius:20px;
+    "></div>
+</div>
+
+<h3>{{ pages_percentage }}% pages progress</h3>
+
+    <a href="{% url 'reading_goal' %}" class="button button-primary">
+        Update Reading Goal
+    </a>
+
+</div>
+
+  <div class="section-heading">
+    <div><div class="eyebrow">YOUR COLLECTION</div><h2>Recently added</h2></div>
+    <a class="text-link" href="{% url 'book_list' %}">
+    View all books <span>→</span>
+    </a>
+  </div>
+
+  <div class="book-grid">
+    {% for book in recent_books %}
+      <article class="book-card">
+        <div class="book-cover">
+
+    {% if book.cover %}
+        <img
+            src="{{ book.cover.url }}"
+            alt="{{ book.title }}"
+            style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;"
+        >
+    {% else %}
+        <div class="cover-art">
+            <span>✦</span>
+            <small>{{ book.title }}</small>
+        </div>
+    {% endif %}
+
+</div>
+        <div class="book-info">
+          <span class="pill">{{ book.status }}</span>
+          <h3>{{ book.title }}</h3>
+          <p>{{ book.author }}</p>
+        </div>
+      </article>
+    {% empty %}
+      <div class="empty-state">
+        <div class="empty-symbol">✧</div><h3>Your shelf is waiting.</h3>
+        <p>Add your first book and start building your reading universe.</p>
+        <a class="button button-primary" href="{% url 'book_add' %}">Add your first book</a>
+        </div>
+    {% endfor %}
+  </div>
+  <div class="quote-banner">
+    <div class="quote-mark">“</div>
+    <div><p>A reader lives a thousand lives before he dies.</p><small>— A little reminder to keep exploring</small></div>
+    <div class="sparkle">✦</div>
+  </div>
+{% endblock %}

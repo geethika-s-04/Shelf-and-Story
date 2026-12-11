@@ -1,0 +1,696 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Reading Activity | Shelf & Story{% endblock %}
+
+{% block page_label %}Reading Activity{% endblock %}
+
+{% block content %}
+
+
+{% if newly_unlocked %}
+<div id="achievementToast" class="achievement-toast">
+    <div class="toast-icon">🏆</div>
+    <div>
+        <strong>Achievement Unlocked!</strong>
+        <p>{{ newly_unlocked }}</p>
+    </div>
+    <button onclick="closeAchievementToast()" type="button">×</button>
+</div>
+{% endif %}
+
+
+<div class="welcome-row">
+    <div>
+        <div class="eyebrow">YOUR READING JOURNEY</div>
+        <h1>Reading <span>Activity</span> ✦</h1>
+        <p class="muted">Every page you read brings you closer to another world.</p>
+    </div>
+</div>
+
+
+<!-- STREAK CARDS -->
+
+<div class="stats-grid">
+
+    <div class="stat-card stat-featured">
+        <div class="stat-top">
+            CURRENT STREAK
+            <span class="stat-icon">🔥</span>
+        </div>
+        <div class="stat-number">{{ current_streak }}</div>
+        <div class="stat-foot">Consecutive reading days</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            LONGEST STREAK
+            <span class="stat-icon">🏆</span>
+        </div>
+        <div class="stat-number">{{ longest_streak }}</div>
+        <div class="stat-foot">Your personal record</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            LAST 7 DAYS
+            <span class="stat-icon">📖</span>
+        </div>
+        <div class="stat-number">{{ weekly_total }}</div>
+        <div class="stat-foot">Pages read this week</div>
+    </div>
+
+</div>
+
+
+<!-- DAILY READING FORM -->
+
+<div class="form-panel" style="margin-bottom:35px;">
+
+    <div class="eyebrow">DAILY CHECK-IN</div>
+
+    <h2 style="font-family:Manrope; margin:10px 0;">
+        What are you reading today? ✨
+    </h2>
+
+    <p class="muted" style="margin-bottom:22px;">
+        Select a book and record the pages you read.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label for="{{ form.book.id_for_label }}">Select book</label>
+        {{ form.book }}
+
+        {% if form.book.errors %}
+            <p style="color:#ff8b9c;">{{ form.book.errors }}</p>
+        {% endif %}
+
+        <label for="{{ form.pages_read.id_for_label }}">Pages read today</label>
+        {{ form.pages_read }}
+
+        {% if form.pages_read.errors %}
+            <p style="color:#ff8b9c;">{{ form.pages_read.errors }}</p>
+        {% endif %}
+
+        <button type="submit" class="button button-primary">
+            Save Reading Activity ✦
+        </button>
+    </form>
+
+</div>
+
+
+<!-- WEEKLY ACTIVITY -->
+
+<div class="form-panel" style="max-width:100%;">
+
+    <div class="eyebrow">YOUR LAST 7 DAYS</div>
+
+    <h2 style="font-family:Manrope; margin:10px 0 25px;">
+        Weekly Reading Activity
+    </h2>
+
+    <div style="
+        display:grid;
+        grid-template-columns:repeat(7, minmax(0,1fr));
+        gap:12px;
+        align-items:end;
+        text-align:center;
+        min-height:150px;
+    ">
+
+        {% for item in weekly_activities %}
+            <div>
+                <div style="
+                    height:110px;
+                    display:flex;
+                    align-items:end;
+                    justify-content:center;
+                ">
+                    <div style="
+                        width:70%;
+                        height:{% if item.pages > 0 %}{{ item.pages|add:20 }}{% else %}5{% endif %}px;
+                        max-height:100%;
+                        background:linear-gradient(180deg,#c084fc,#7c3aed);
+                        border-radius:8px 8px 3px 3px;
+                    "></div>
+                </div>
+
+                <strong style="font-size:12px;">{{ item.day }}</strong>
+
+                <p style="font-size:10px;color:#9b91ad;">
+                    {{ item.pages }} pages
+                </p>
+            </div>
+        {% endfor %}
+
+    </div>
+</div>
+
+
+<!-- READING CALENDAR -->
+
+<div class="form-panel" style="margin-top:35px;">
+
+    <div class="eyebrow">YOUR READING CONSISTENCY</div>
+
+    <h2 style="font-family:Manrope; margin:10px 0 8px;">
+        Reading Calendar 📅
+    </h2>
+
+    <p class="muted" style="margin-bottom:22px;">
+        Every highlighted day is another step in your reading journey.
+    </p>
+
+    <!-- MONTH NAVIGATION -->
+
+    <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:12px;
+        margin-bottom:25px;
+    ">
+
+        <a href="?year={{ previous_year }}&month={{ previous_month }}"
+           style="
+               text-decoration:none;
+               background:rgba(139,92,246,0.15);
+               color:#c084fc;
+               padding:10px 16px;
+               border-radius:10px;
+               font-weight:700;
+           ">
+            ←
+        </a>
+
+        <h3 style="margin:0;font-family:Manrope;text-align:center;">
+            {{ calendar_month_name }}
+        </h3>
+
+        {% if calendar_year < today.year or calendar_month < today.month %}
+            <a href="?year={{ next_year }}&month={{ next_month }}"
+               style="
+                   text-decoration:none;
+                   background:rgba(139,92,246,0.15);
+                   color:#c084fc;
+                   padding:10px 16px;
+                   border-radius:10px;
+                   font-weight:700;
+               ">
+                →
+            </a>
+        {% else %}
+            <span style="
+                background:rgba(139,92,246,0.06);
+                color:#625875;
+                padding:10px 16px;
+                border-radius:10px;
+            ">→</span>
+        {% endif %}
+
+    </div>
+
+
+    <!-- CALENDAR GRID -->
+
+    <div style="
+        display:grid;
+        grid-template-columns:repeat(7,minmax(0,1fr));
+        gap:7px;
+        text-align:center;
+    ">
+
+        
+        <div style="color:#a99bbd;font-size:12px;font-weight:700;">SUN</div>
+        <div style="color:#a99bbd;font-size:12px;font-weight:700;">MON</div>
+        <div style="color:#a99bbd;font-size:12px;font-weight:700;">TUE</div>
+        <div style="color:#a99bbd;font-size:12px;font-weight:700;">WED</div>
+        <div style="color:#a99bbd;font-size:12px;font-weight:700;">THU</div>
+        <div style="color:#a99bbd;font-size:12px;font-weight:700;">FRI</div>
+        <div style="color:#a99bbd;font-size:12px;font-weight:700;">SAT</div>
+
+        {% for week in calendar_days %}
+            {% for day in week %}
+
+                {% if day %}
+                    <a href="?year={{ calendar_year }}&month={{ calendar_month }}&selected={{ day.date|date:'Y-m-d' }}"
+                       style="
+                           min-height:65px;
+                           display:flex;
+                           flex-direction:column;
+                           align-items:center;
+                           justify-content:center;
+                           gap:5px;
+                           border-radius:10px;
+                           text-decoration:none;
+                           color:{% if day.has_activity %}#ffffff{% else %}#c4b8d4{% endif %};
+                           background:{% if day.has_activity %}linear-gradient(145deg,#8b5cf6,#6d28d9){% else %}rgba(139,92,246,0.07){% endif %};
+                           border:1px solid {% if selected_date == day.date %}#e9d5ff{% else %}rgba(192,132,252,0.12){% endif %};
+                           box-shadow:{% if selected_date == day.date %}0 0 0 2px #c084fc{% else %}none{% endif %};
+                       ">
+
+                        <strong style="font-size:14px;">
+                            {{ day.day }}
+                        </strong>
+
+                        {% if day.has_activity %}
+                            <small style="font-size:9px;font-weight:700;">
+                                {{ day.pages }} pg
+                            </small>
+                        {% endif %}
+
+                    </a>
+                {% else %}
+                    <div style="min-height:65px;"></div>
+                {% endif %}
+
+            {% endfor %}
+        {% endfor %}
+
+    </div>
+
+
+    <!-- CALENDAR LEGEND -->
+
+    <div style="
+        display:flex;
+        align-items:center;
+        gap:8px;
+        margin-top:20px;
+        font-size:12px;
+        color:#a99bbd;
+    ">
+        <span style="
+            width:12px;
+            height:12px;
+            border-radius:4px;
+            background:#8b5cf6;
+        "></span>
+        Reading activity
+    </div>
+
+
+    <!-- SELECTED DATE DETAILS -->
+
+    {% if selected_date %}
+
+        <div style="
+            margin-top:25px;
+            padding:20px;
+            border-radius:14px;
+            background:rgba(139,92,246,0.10);
+            border:1px solid rgba(192,132,252,0.2);
+        ">
+
+            <div class="eyebrow">DAILY READING DETAILS</div>
+
+            <h3 style="font-family:Manrope;margin:10px 0 18px;">
+                {{ selected_date|date:"d F Y" }}
+            </h3>
+
+            {% for activity in selected_activities %}
+
+                <div style="
+                    display:flex;
+                    justify-content:space-between;
+                    align-items:center;
+                    gap:12px;
+                    padding:12px 0;
+                    border-bottom:1px solid rgba(192,132,252,0.12);
+                ">
+
+                    <div>
+                        <strong>
+                            {% if activity.book %}
+                                {{ activity.book.title }}
+                            {% else %}
+                                Unlinked reading activity
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <span style="color:#c084fc;font-weight:700;white-space:nowrap;">
+                        {{ activity.pages_read }} pages
+                    </span>
+
+                </div>
+
+            {% empty %}
+                <p class="muted">No reading activity recorded for this day.</p>
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- READING HISTORY -->
+
+<div class="form-panel" style="margin-top:35px;">
+
+    <div class="eyebrow">YOUR JOURNEY</div>
+
+    <h2 style="font-family:Manrope; margin:10px 0 22px;">
+        Reading History 📚
+    </h2>
+
+    {% for activity in reading_history %}
+
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:15px;
+            padding:16px 0;
+            border-bottom:1px solid rgba(192,132,252,0.15);
+        ">
+
+            <div>
+                <strong>
+                    {% if activity.book %}
+                        {{ activity.book.title }}
+                    {% else %}
+                        Unlinked reading activity
+                    {% endif %}
+                </strong>
+
+                <p class="muted" style="margin:5px 0 0;">
+                    {{ activity.date|date:"d M Y" }}
+                </p>
+            </div>
+
+            <span style="color:#c084fc;font-weight:700;white-space:nowrap;">
+                {{ activity.pages_read }} pages
+            </span>
+
+        </div>
+
+    {% empty %}
+        <p class="muted">
+            Your reading journey starts here. Log your first reading session! ✨
+        </p>
+    {% endfor %}
+
+</div>
+
+
+<!-- READING INSIGHTS -->
+<div class="form-panel" style="margin-top:35px;">
+
+    <div class="eyebrow">A LITTLE ABOUT YOUR READING</div>
+
+    <h2 style="font-family:Manrope; margin:10px 0 8px;">
+        Your Reading Insights ✨
+    </h2>
+
+    <p class="muted" style="margin-bottom:25px;">
+        Discover the little milestones behind your reading journey.
+    </p>
+
+    <div style="
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+        gap:18px;
+    ">
+
+        <!-- Total Pages -->
+        <div class="insight-card" style="background:#211b35; border:1px solid #49366c; border-radius:16px; padding:22px;">
+            <div style="font-size:25px;">📖</div>
+            <p class="muted" style="margin:12px 0 6px;">Total Pages Read</p>
+            <h2 style="color:#c9a7ff; font-size:30px; margin:0;">
+                {{ total_pages_read }}
+            </h2>
+            <small class="muted">Pages recorded so far</small>
+        </div>
+
+        <!-- Average Pages -->
+        <div class="insight-card" style="background:#211b35; border:1px solid #49366c; border-radius:16px; padding:22px;">
+            <div style="font-size:25px;">⚡</div>
+            <p class="muted" style="margin:12px 0 6px;">Daily Reading Average</p>
+            <h2 style="color:#c9a7ff; font-size:30px; margin:0;">
+                {{ average_pages_per_day }}
+            </h2>
+            <small class="muted">Pages per active day</small>
+        </div>
+
+        <!-- Active Days -->
+        <div class="insight-card" style="background:#211b35; border:1px solid #49366c; border-radius:16px; padding:22px;">
+            <div style="font-size:25px;">🗓️</div>
+            <p class="muted" style="margin:12px 0 6px;">Active Reading Days</p>
+            <h2 style="color:#c9a7ff; font-size:30px; margin:0;">
+                {{ active_reading_days }}
+            </h2>
+            <small class="muted">Days you've logged reading</small>
+        </div>
+
+        <!-- Most Read Genre -->
+        <div class="insight-card" style="background:#211b35; border:1px solid #49366c; border-radius:16px; padding:22px;">
+            <div style="font-size:25px;">🏆</div>
+            <p class="muted" style="margin:12px 0 6px;">Most-Read Genre</p>
+            <h2 style="color:#c9a7ff; font-size:25px; margin:0;">
+                {% if most_read_genre %}
+                    {{ most_read_genre.book__genre }}
+                {% else %}
+                    Not yet available
+                {% endif %}
+            </h2>
+            <small class="muted">Based on pages you've logged</small>
+        </div>
+
+        <!-- Highest Rated Book -->
+        <div class="insight-card" style="background:#211b35; border:1px solid #49366c; border-radius:16px; padding:22px;">
+            <div style="font-size:25px;">⭐</div>
+            <p class="muted" style="margin:12px 0 6px;">Highest-Rated Book</p>
+            <h2 style="color:#c9a7ff; font-size:21px; margin:0;">
+                {% if top_rated_book %}
+                    {{ top_rated_book.title }}
+                {% else %}
+                    Not rated yet
+                {% endif %}
+            </h2>
+            <small class="muted">
+                {% if top_rated_book %}
+                    {{ top_rated_book.rating }} / 5 stars
+                {% else %}
+                    Add a rating to your books
+                {% endif %}
+            </small>
+        </div>
+
+        <!-- Completed Books -->
+        <div class="insight-card" style="background:#211b35; border:1px solid #49366c; border-radius:16px; padding:22px;">
+            <div style="font-size:25px;">🎉</div>
+            <p class="muted" style="margin:12px 0 6px;">Books Completed</p>
+            <h2 style="color:#c9a7ff; font-size:30px; margin:0;">
+                {{ total_books_completed }}
+            </h2>
+            <small class="muted">Stories you've finished</small>
+        </div>
+
+    </div>
+</div>
+<!-- END READING INSIGHTS -->
+
+
+<!-- ACHIEVEMENT GALLERY -->
+<div class="form-panel" style="margin-top:35px;">
+
+    <div class="eyebrow">YOUR READING MILESTONES</div>
+
+    <h2 style="font-family:Manrope; margin:10px 0 8px;">
+        Achievement Gallery 🏆
+    </h2>
+
+    <p class="muted" style="margin-bottom:25px;">
+        Every milestone deserves to be celebrated. Keep reading and unlock them all!
+    </p>
+
+    <div style="
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+        gap:18px;
+    ">
+
+        {% for badge in achievements %}
+
+        <div class="achievement-card {% if badge.unlocked %}achievement-unlocked{% else %}achievement-locked{% endif %}"
+             style="
+                border-radius:16px;
+                padding:22px;
+                text-align:center;
+                border:1px solid {% if badge.unlocked %}#9462d5{% else %}#49366c{% endif %};
+                background:{% if badge.unlocked %}linear-gradient(145deg,#302044,#211b35){% else %}#191522{% endif %};
+             ">
+
+            <div style="font-size:38px; margin-bottom:12px;">
+                {% if badge.unlocked %}
+                    {{ badge.icon }}
+                {% else %}
+                    🔒
+                {% endif %}
+            </div>
+
+            <h3 style="
+                color:{% if badge.unlocked %}#d8b8ff{% else %}#887d99{% endif %};
+                font-family:Manrope;
+                font-size:17px;
+                margin:0 0 8px;
+            ">
+                {{ badge.title }}
+            </h3>
+
+            <p style="
+                color:#a99bbd;
+                font-size:12px;
+                margin:0 0 14px;
+            ">
+                {{ badge.description }}
+            </p>
+
+            {% if badge.unlocked %}
+                <span style="
+                    color:#c084fc;
+                    font-size:11px;
+                    font-weight:800;
+                    letter-spacing:1px;
+                ">
+                    ✦ UNLOCKED
+                </span>
+            {% else %}
+                <span style="
+                    color:#766b85;
+                    font-size:11px;
+                    font-weight:800;
+                    letter-spacing:1px;
+                ">
+                    LOCKED
+                </span>
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+</div>
+<!-- END ACHIEVEMENT GALLERY -->
+
+
+<!-- MONTHLY STATISTICS -->
+
+<div class="form-panel" style="margin-top:35px;">
+
+    <div class="eyebrow">YOUR READING INSIGHTS</div>
+
+    <h2 style="font-family:Manrope; margin:10px 0;">
+        Monthly Statistics 📊
+    </h2>
+
+    {% if most_productive_month %}
+
+        <div style="
+            background:rgba(139,92,246,0.12);
+            border:1px solid rgba(192,132,252,0.2);
+            border-radius:14px;
+            padding:18px;
+            margin:20px 0;
+        ">
+
+            <p class="muted" style="margin:0 0 6px;">
+                MOST PRODUCTIVE READING MONTH
+            </p>
+
+            <h2 style="color:#c084fc;margin:0;">
+                {{ most_productive_month.month }}
+            </h2>
+
+            <p style="margin:6px 0 0;">
+                {{ most_productive_month.pages }} pages read
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    <div style="display:grid;gap:14px;">
+
+        {% for item in monthly_stats %}
+
+            <div style="
+                padding:16px;
+                border:1px solid rgba(192,132,252,0.15);
+                border-radius:12px;
+            ">
+
+                <div style="
+                    display:flex;
+                    justify-content:space-between;
+                    gap:12px;
+                    flex-wrap:wrap;
+                ">
+
+                    <strong>{{ item.month }}</strong>
+
+                    <span style="color:#c084fc;">
+                        {{ item.pages }} pages
+                    </span>
+
+                </div>
+
+                <div style="
+                    width:100%;
+                    height:7px;
+                    background:#30243f;
+                    border-radius:20px;
+                    overflow:hidden;
+                    margin:12px 0 8px;
+                ">
+
+                    <div style="
+                        width:{% if max_monthly_pages %}{% widthratio item.pages max_monthly_pages 100 %}{% else %}0{% endif %}%;
+                        height:100%;
+                        background:linear-gradient(90deg,#8b5cf6,#c084fc);
+                        border-radius:20px;
+                    "></div>
+
+                </div>
+
+                <small class="muted">
+                    {{ item.completed }} book(s) completed
+                </small>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<script>
+function closeAchievementToast() {
+    const toast = document.getElementById('achievementToast');
+    if (toast) {
+        toast.remove();
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const toast = document.getElementById('achievementToast');
+
+    if (toast) {
+        setTimeout(function () {
+            toast.remove();
+        }, 5000);
+    }
+});
+</script>
+
+
+{% endblock %}
