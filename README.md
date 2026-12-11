@@ -118,6 +118,10 @@ Shelf & Story uses a dark interface with neon-purple accents, glowing cards, and
 
 ---
 
-\<p align="center">
-&#x20; Made with 💜 and lots of coffee ☕
-\</p>
+
+---
+
+<p align="center">
+  Made with 💜 and lots of coffee ☕
+</p>
+
